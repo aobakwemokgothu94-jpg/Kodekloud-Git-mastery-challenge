@@ -1,0 +1,137 @@
+# Create a Bare Git Repository on the Storage Server
+
+## 1. Project Overview
+
+The Nautilus Development Team requested the DevOps Team to establish a Git repository on the Storage Server in the Stratos Data Center.
+
+The objective was to install Git using the `yum` package manager and create an empty bare Git repository at the exact location:
+
+`/opt/ecommerce.git`
+
+## 2. Infrastructure Details
+
+| Component | Details |
+|---|---|
+| Server | Storage Server |
+| Hostname | ststor01 |
+| Username | natasha |
+| Operating system | Enterprise Linux 9 |
+| Package manager | yum |
+| Git version | 2.52.0 |
+| Repository path | /opt/ecommerce.git |
+| Repository type | Bare Git repository |
+
+## 3. Connect to the Storage Server
+
+From the Jump Host, connect using SSH:
+
+```bash
+ssh natasha@ststor01
+```
+
+After successful authentication, the terminal prompt identifies the Storage Server:
+
+```text
+[natasha@ststor01 ~]$
+```
+
+## 4. Install Git
+
+Install Git using `yum`:
+
+```bash
+sudo yum install -y git
+```
+
+The package installation completed successfully.
+
+### Installation Preview
+
+```text
+Installing:
+ git  x86_64  2.52.0-1.el9  appstream  39 k
+
+Transaction Summary
+================================================================================
+Install  8 Packages
+
+Complete!
+```
+
+Verify the installed Git version:
+
+```bash
+git --version
+```
+
+Actual terminal output:
+
+```text
+git version 2.52.0
+```
+
+## 5. Create the Bare Git Repository
+
+Create the required bare repository:
+
+```bash
+sudo git init --bare /opt/ecommerce.git
+```
+
+Actual terminal output:
+
+```text
+Initialized empty Git repository in /opt/ecommerce.git/
+```
+
+The repository was created successfully at the required path.
+
+## 6. Verify the Bare Repository
+
+Run:
+
+```bash
+sudo git --git-dir=/opt/ecommerce.git rev-parse --is-bare-repository
+```
+
+Actual terminal output:
+
+```text
+true
+```
+
+The result `true` confirms that the repository is a bare Git repository.
+
+Verify the repository directory:
+
+```bash
+ls -ld /opt/ecommerce.git
+```
+
+Actual terminal output:
+
+```text
+drwxr-xr-x 6 root root 4096 Nov 28 08:15 /opt/ecommerce.git
+```
+
+## 7. Final Verification
+
+| Requirement | Result |
+|---|---|
+| Connect to Storage Server | Successful |
+| Install Git using yum | Successful |
+| Verify Git installation | Version 2.52.0 |
+| Create `/opt/ecommerce.git` | Successful |
+| Create bare repository | Successful |
+| Verify bare repository | `true` |
+| Verify repository directory | Confirmed |
+
+## 8. Conclusion
+
+The Git repository setup task was successfully completed on the Nautilus Storage Server.
+
+Git version 2.52.0 was installed using the `yum` package manager. The required bare repository was created at `/opt/ecommerce.git` and verified using Git's `rev-parse --is-bare-repository` command.
+
+The verification returned `true`, confirming that the repository is a bare Git repository.
+
+**Final Status: SUCCESSFUL — Ready for submission.**
