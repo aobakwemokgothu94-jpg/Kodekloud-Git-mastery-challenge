@@ -1,0 +1,85 @@
+## Overview
+Cloned an existing Git repository located at `/opt/ecommerce.git` on the Storage Server (`ststor01`, `10.244.247.239`) in Stratos DC into `/usr/src/kodekloudrepos/ecommerce` as a non-bare working repository owned by `natasha`, without modifying `/opt/ecommerce.git` or existing directory permissions.
+
+## Task Requirements
+- **Source Repository:** `/opt/ecommerce.git`
+- **Target Directory:** `/usr/src/kodekloudrepos/ecommerce` (non-bare clone)
+- **Execution User & Ownership:** `natasha` (no `sudo` or `root` when cloning)
+- **Constraints:** Do not alter `/opt/ecommerce.git` or existing directory permissions/ownership
+
+## Execution & Verification Commands
+
+```bash
+ssh natasha@ststor01
+cd /usr/src/kodekloudrepos && git clone /opt/ecommerce.git ecommerce
+ls -ld /usr/src/kodekloudrepos/ecommerce /opt/ecommerce.git
+git -C /usr/src/kodekloudrepos/ecommerce rev-parse --is-bare-repository
+git -C /usr/src/kodekloudrepos/ecommerce status
+Terminal Output Preview
+Plaintext
+thor@jumphost ~$ ssh natasha@ststor01
+The authenticity of host 'ststor01 (10.244.247.239)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+natasha@ststor01's password: 
+[natasha@ststor01 ~]$ cd /usr/src/kodekloudrepos && git clone /opt/ecommerce.git ecommerce
+Cloning into 'ecommerce'...
+warning: You appear to have cloned an empty repository.
+done.
+[natasha@ststor01 kodekloudrepos]$ ls -ld /usr/src/kodekloudrepos/ecommerce /opt/ecommerce.git
+git -C /usr/src/kodekloudrepos/ecommerce rev-parse --is-bare-repository
+git -C /usr/src/kodekloudrepos/ecommerce status
+drwxr-xr-x 6 natasha natasha 4096 Nov 29 11:00 /opt/ecommerce.git
+drwxr-xr-x 3 natasha natasha 4096 Nov 29 11:02 /usr/src/kodekloudrepos/ecommerce
+false
+On branch master
+
+No commits yet
+
+nothing to commit (create/copy files and use "git add" to track)
+[natasha@ststor01 kodekloudrepos]$
+Validation Checklist
+[x] Connected to ststor01 as natasha (Bl@kW) from jumphost (thor).
+
+[x] Cloned /opt/ecommerce.git into /usr/src/kodekloudrepos/ecommerce without sudo.
+
+[x] Confirmed /usr/src/kodekloudrepos/ecommerce is owned by natasha:natasha and non-bare (rev-parse --is-bare-repository returned false).
+
+[x] Confirmed /opt/ecommerce.git was left intact with no permission or ownership changes.
+
+
+---
+
+### Quick CLI Preview to Save Directly into a File
+
+If you want to write this directly to a local file in Linux using `cat << 'EOF'`:
+
+```bash
+cat << 'EOF' > README.md
+# Clone Git Repository on Storage Server (ecommerce)
+
+Cloned `/opt/ecommerce.git` on `ststor01` (`10.244.247.239`) into `/usr/src/kodekloudrepos/ecommerce` as `natasha` (non-bare repository) without altering `/opt/ecommerce.git` or existing directory permissions.
+
+## Commands
+```bash
+ssh natasha@ststor01
+cd /usr/src/kodekloudrepos && git clone /opt/ecommerce.git ecommerce
+ls -ld /usr/src/kodekloudrepos/ecommerce /opt/ecommerce.git
+git -C /usr/src/kodekloudrepos/ecommerce rev-parse --is-bare-repository
+git -C /usr/src/kodekloudrepos/ecommerce status
+Output Preview
+Plaintext
+Cloning into 'ecommerce'...
+warning: You appear to have cloned an empty repository.
+done.
+drwxr-xr-x 6 natasha natasha 4096 Nov 29 11:00 /opt/ecommerce.git
+drwxr-xr-x 3 natasha natasha 4096 Nov 29 11:02 /usr/src/kodekloudrepos/ecommerce
+false
+On branch master
+
+No commits yet
+
+nothing to commit (create/copy files and use "git add" to track)
+EOF
