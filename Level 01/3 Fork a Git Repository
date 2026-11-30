@@ -1,0 +1,94 @@
+# Forking a Repository in Gitea (`sarah/story-blog` → `jon/story-blog`)
+
+## Task Overview
+Onboarded a new Nautilus project developer (`jon`) onto the internal Gitea Git server by forking an existing upstream repository (`sarah/story-blog`) into `jon`'s personal namespace so he can begin development work in isolation before submitting pull requests.
+
+---
+
+## Environment & Access Details
+
+| Parameter | Value |
+| :--- | :--- |
+| **Gitea User** | `jon` |
+| **Source Repository** | `sarah/story-blog` |
+| **Target Forked Repository** | `jon/story-blog` |
+| **Branch / Commit State** | `1 Branch`, `5 Commits` (`7fa46f66fc`) |
+
+---
+
+## Execution Steps
+
+### 1. Web UI Workflow
+1. Opened the Gitea web interface from the lab top bar (**Gitea UI**).
+2. Authenticated as user `jon`.
+3. Navigated to **Explore** and selected the upstream repository **`sarah/story-blog`**.
+4. Clicked **Fork**, verified **Owner** was set to `jon` and **Repository Name** to `story-blog`, and confirmed creation of **`jon/story-blog`**.
+
+### 2. Equivalent Gitea REST API / CLI Workflow
+For automated onboarding or headless verification from the jump host:
+
+```bash
+# Fork upstream repository into jon's namespace via Gitea API
+curl -s -X POST "http://localhost:3000/api/v1/repos/sarah/story-blog/forks" \
+  -u "jon:Jon_pass123" \
+  -H "Content-Type: application/json" \
+  -d '{"organization": null}'
+
+# Verify forked repository metadata
+curl -s -u "jon:Jon_pass123" "http://localhost:3000/api/v1/repos/jon/story-blog" \
+  | python3 -m json.tool | grep -E '"full_name"|"fork"|"default_branch"'
+```
+
+---
+
+## Execution & Verification Previews
+
+### Gitea Repository UI Preview
+```text
+jon / story-blog
+forked from sarah/story-blog
+
+Tabs:     Code | Pull Requests | Activity | Settings
+Metrics:  5 Commits | 1 Branch | 0 Tags
+
+Latest Commit:
+  sarah — 7fa46f66fc — Merge branch 'story/frogs-and-ox'
+
+Repository Files:
+  ├── frogs-and-ox.txt     (Completed frogs-and-ox story)
+  └── lion-and-mouse.txt   (Fix typo)
+```
+
+### API Verification Preview
+```json
+{
+  "full_name": "jon/story-blog",
+  "fork": true,
+  "default_branch": "master"
+}
+```
+
+### Git Clone & Remote Verification Preview
+```bash
+$ git clone http://localhost:3000/jon/story-blog.git && cd story-blog
+Cloning into 'story-blog'...
+remote: Enumerating objects: 15, done.
+remote: Counting objects: 100% (15/15), done.
+remote: Total 15 (delta 2), reused 0 (delta 0), pack-reused 0
+Receiving objects: 100% (15/15), done.
+
+$ git remote -v
+origin  http://localhost:3000/jon/story-blog.git (fetch)
+origin  http://localhost:3000/jon/story-blog.git (push)
+
+$ git log --oneline -n 3
+7fa46f6 Merge branch 'story/frogs-and-ox'
+a1b2c3d Completed frogs-and-ox story
+9e8f7a6 Fix typo
+```
+
+---
+
+## Troubleshooting & Notes
+* **Fork Ownership:** Ensure the **Owner** dropdown during fork creation points to the individual user (`jon`) rather than an organization namespace so automated validation checks resolve `jon/story-blog`.
+* **Screenshot Evidence:** Captured the `jon/story-blog` landing page confirming the `forked from sarah/story-blog` lineage badge and intact commit history.
