@@ -1,0 +1,73 @@
+# Git Branch Cleanup in Stratos DC (`xfusioncorp_demo`)
+
+## Overview
+This task covers cleaning up stale testing branches in an active Nautilus project repository located on the Storage Server (`ststor01`) in Stratos DC. Specifically, the local branch `xfusioncorp_demo` was deleted from `/usr/src/kodekloudrepos/demo` after switching back to the primary `master` branch.
+
+---
+
+## Environment Details
+
+| Parameter | Value |
+| :--- | :--- |
+| **Target Host** | `ststor01` (Storage Server - Stratos DC) |
+| **User** | `natasha` |
+| **Repository Path** | `/usr/src/kodekloudrepos/demo` |
+| **Deleted Branch** | `xfusioncorp_demo` (commit `2ce8300`) |
+| **Active Branch** | `master` |
+
+---
+
+## Execution Steps
+
+### 1. Connect to Storage Server
+Log into `ststor01` from the Jump Host (`thor@jumphost`):
+```bash
+ssh natasha@ststor01
+2. Inspect Repository & Active Branches
+Navigate to the project repository and list all local and remote-tracking branches:
+
+Bash
+cd /usr/src/kodekloudrepos/demo
+sudo git branch -a
+3. Switch to Default Branch
+Because Git prevents deleting a branch that is currently checked out (* xfusioncorp_demo), switch to master first:
+
+Bash
+sudo git checkout master
+4. Delete Target Branch
+Force-delete the local xfusioncorp_demo branch:
+
+Bash
+sudo git branch -D xfusioncorp_demo
+5. Verify Cleanup
+Confirm that only master and remotes/origin/master remain:
+
+Bash
+sudo git branch -a
+Terminal Execution Preview
+Plaintext
+thor@jumphost ~$ ssh natasha@ststor01
+The authenticity of host 'ststor01 (10.244.240.146)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+natasha@ststor01's password: 
+[natasha@ststor01 ~]$ cd /usr/src/kodekloudrepos/demo
+[natasha@ststor01 demo]$ sudo git branch -a
+  master
+* xfusioncorp_demo
+  remotes/origin/master
+[natasha@ststor01 demo]$ sudo git checkout master
+Switched to branch 'master'
+Your branch is up to date with 'origin/master'.
+[natasha@ststor01 demo]$ sudo git branch -D xfusioncorp_demo
+Deleted branch xfusioncorp_demo (was 2ce8300).
+[natasha@ststor01 demo]$ sudo git branch -a
+* master
+  remotes/origin/master
+Troubleshooting Reference
+Issue / Error	Cause	Resolution
+error: Cannot delete branch 'xfusioncorp_demo' checked out at ...	The target branch is currently active (HEAD).	Run sudo git checkout master before deleting the branch.
+error: The branch 'xfusioncorp_demo' is not fully merged.	Using lowercase -d rejects unmerged commits.	Use uppercase -D (sudo git branch -D xfusioncorp_demo) to force deletion.
+fatal: detected dubious ownership in repository	Repository directory is owned by root while running as natasha.	Prefix Git commands with sudo as shown in the steps above.
