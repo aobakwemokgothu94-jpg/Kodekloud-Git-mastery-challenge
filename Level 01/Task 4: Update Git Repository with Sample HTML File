@@ -1,0 +1,85 @@
+# Task 4: Update Git Repository with Sample HTML File
+
+## Objective
+Transfer a sample `index.html` file from the Jump Host (`/tmp/index.html`) to the Storage Server (`ststor01`), place it inside the cloned Git repository at `/usr/src/kodekloudrepos/official`, and commit and push the changes to the `master` branch.
+
+---
+
+## Infrastructure Details
+
+| Parameter | Value |
+| :--- | :--- |
+| **Source Host** | `jumphost` (`thor`) |
+| **Target Server** | `ststor01` (`natasha`) |
+| **Bare Repository** | `/opt/official.git` |
+| **Cloned Repository** | `/usr/src/kodekloudrepos/official` |
+| **Target Branch** | `master` |
+
+---
+
+## Step-by-Step Implementation
+
+### 1. Transfer `index.html` from Jump Host to Storage Server
+Copy the sample file from `/tmp` on `jumphost` to `/tmp` on `ststor01`:
+```bash
+scp /tmp/index.html natasha@ststor01:/tmp/
+2. Connect to Storage Server and Move File to Repository
+SSH into ststor01, move index.html into the cloned repository directory, and navigate to the repo:
+
+Bash
+ssh natasha@ststor01
+sudo mv /tmp/index.html /usr/src/kodekloudrepos/official/
+cd /usr/src/kodekloudrepos/official
+3. Verify Branch & Working Tree Status
+Confirm the active branch is master and index.html is detected as untracked:
+
+Bash
+sudo git status
+4. Stage, Commit, and Push Changes
+Track the new file, commit it with a descriptive message, and push to origin/master:
+
+Bash
+sudo git add index.html
+sudo git commit -m "Add sample index.html file"
+sudo git push origin master
+Terminal Execution Preview
+Plaintext
+thor@jumphost ~$ scp /tmp/index.html natasha@ststor01:/tmp/
+The authenticity of host 'ststor01 (10.244.244.173)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+natasha@ststor01's password: 
+index.html                                         100%   27    71.7KB/s   00:00    
+thor@jumphost ~$ ssh natasha@ststor01
+natasha@ststor01's password: 
+[natasha@ststor01 ~]$ sudo mv /tmp/index.html /usr/src/kodekloudrepos/official/
+[natasha@ststor01 ~]$ cd /usr/src/kodekloudrepos/official
+[natasha@ststor01 official]$ sudo git status
+On branch master
+Your branch is up to date with 'origin/master'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        index.html
+
+nothing added to commit but untracked files present (use "git add" to track)
+[natasha@ststor01 official]$ sudo git add index.html
+[natasha@ststor01 official]$ sudo git commit -m "Add sample index.html file"
+[master b94985d] Add sample index.html file
+ 1 file changed, 1 insertion(+)
+ create mode 100644 index.html
+[natasha@ststor01 official]$ sudo git push origin master
+Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 339 bytes | 339.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/official.git
+   5c1971c..b94985d  master -> master
+Troubleshooting & Notes
+Issue	Resolution
+Permission Denied on Direct scp	/usr/src/kodekloudrepos/official is owned by root. Stage the file in /tmp on ststor01 via scp first, then move it using sudo mv.
+Git Author Identity Unknown	If sudo git commit prompts for an author identity, set sudo git config user.name and sudo git config user.email inside the repository before committing.
