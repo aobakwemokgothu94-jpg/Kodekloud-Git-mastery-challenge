@@ -1,0 +1,171 @@
+# KodeKloud Engineer — Git Repositories & Repository Maintenance Capstone
+
+## Overview
+
+This repository documents five hands-on Git administration and source-control maintenance tasks executed on the Stratos DC storage server (`ststor01`) as user `sarah` (`S3cure321`), accessed from the jump host (`jumphost.stratos.xfusioncorp.com`).
+
+### Task Summary
+
+| Task | Weight | Target Path / Remote | Objective | Status |
+| :--- | :---: | :--- | :--- | :---: |
+| **Q. 1** | 18/100 | `/home/sarah/story-blog-t1q3` | Create directory and initialize a Git repository | Passed |
+| **Q. 2** | 18/100 | `/home/sarah/story-blog-t1q10` → `origin` (`master`) | Push committed developer files to remote Gitea repository | Passed |
+| **Q. 3** | 24/100 | `/home/sarah/story-blog-t1q8` | Commit staged files with message `"Added the lion and mouse story"` | Passed |
+| **Q. 4** | 24/100 | `/usr/src/kodekloudrepos/beta-t2q6` | Fix `LIOON` typo in `lion-and-mouse.txt` and commit as `"Fix typo in story title"` | Passed |
+| **Q. 5** | 16/100 | `/usr/src/kodekloudrepos/beta-t2q4` | Clean untracked files without adding or pushing new files; leave working tree clean | Passed |
+
+---
+
+## Environment & Access
+
+* **Jump Host:** `jumphost.stratos.xfusioncorp.com` (user `thor`)
+* **Target Host:** `ststor01` (`10.244.13.56`)
+* **SSH Login:**
+
+```bash
+ssh sarah@ststor01
+```
+
+---
+
+## Task Walkthrough & Commands
+
+### Q. 1 — Initialize Repository at `/home/sarah/story-blog-t1q3` (Weight: 18/100)
+
+```bash
+ssh sarah@ststor01
+mkdir -p /home/sarah/story-blog-t1q3 && cd /home/sarah/story-blog-t1q3
+git init
+ls -la
+```
+
+#### Verification Output
+
+```text
+Initialized empty Git repository in /home/sarah/story-blog-t1q3/.git/
+drwxr-xr-x 3 sarah sarah 4096 Dec  2 06:22 .
+drwx------ 1 sarah sarah 4096 Dec  2 06:21 ..
+drwxr-xr-x 6 sarah sarah 4096 Dec  2 06:22 .git
+```
+
+---
+
+### Q. 2 — Push Files from `/home/sarah/story-blog-t1q10` to `origin master` (Weight: 18/100)
+
+```bash
+cd /home/sarah/story-blog-t1q10 && git status && git remote -v
+git push -u origin master
+git status && git log -n 2 --oneline
+```
+
+#### Verification Output
+
+```text
+origin  http://gitea:3000/sarah/story-blog-t1q10.git (fetch)
+origin  http://gitea:3000/sarah/story-blog-t1q10.git (push)
+To http://gitea:3000/sarah/story-blog-t1q10.git
+ * [new branch]      master -> master
+branch 'master' set up to track 'origin/master'.
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
+9a14aa8 (HEAD -> master, origin/master) Added the lion and mouse story
+```
+
+---
+
+### Q. 3 — Commit Staged Changes in `/home/sarah/story-blog-t1q8` (Weight: 24/100)
+
+```bash
+cd /home/sarah/story-blog-t1q8 && git status
+git commit -m "Added the lion and mouse story"
+git status && git log -n 1 --oneline
+```
+
+#### Verification Output
+
+```text
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+        new file:   lion-and-mouse-t1q8.txt
+
+[master (root-commit) de25b60] Added the lion and mouse story
+ 1 file changed, 1 insertion(+)
+ create mode 100644 lion-and-mouse-t1q8.txt
+de25b60 (HEAD -> master) Added the lion and mouse story
+```
+
+---
+
+### Q. 4 — Fix Typo in `/usr/src/kodekloudrepos/beta-t2q6/lion-and-mouse.txt` (Weight: 24/100)
+
+```bash
+cd /usr/src/kodekloudrepos/beta-t2q6 && grep -n "LIOON" lion-and-mouse.txt && git status
+sed -i 's/LIOON/LION/g' lion-and-mouse.txt && git diff lion-and-mouse.txt
+git add lion-and-mouse.txt && git commit -m "Fix typo in story title"
+```
+
+#### Verification Output
+
+```text
+2:      THE LIOON AND THE MOUSE
+diff --git a/lion-and-mouse.txt b/lion-and-mouse.txt
+index efc36e5..48a9320 100644
+--- a/lion-and-mouse.txt
++++ b/lion-and-mouse.txt
+@@ -1,5 +1,5 @@
+ --------------------------------------------
+-      THE LIOON AND THE MOUSE
++      THE LION AND THE MOUSE
+ --------------------------------------------
+[master 9a8a5d4] Fix typo in story title
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+---
+
+### Q. 5 — Clean Untracked Files in `/usr/src/kodekloudrepos/beta-t2q4` (Weight: 16/100)
+
+```bash
+cd /usr/src/kodekloudrepos/beta-t2q4
+git clean -dn
+git clean -df
+git status && ls -la
+```
+
+#### Verification Output
+
+```text
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
+total 76
+drwxr-xr-x 3 sarah sarah 65536 Dec  2 06:32 .
+drwxr-xr-x 7 root  root   4096 Dec  2 06:19 ..
+drwxr-xr-x 7 sarah sarah  4096 Dec  2 06:32 .git
+-rw-r--r-- 1 sarah sarah    32 Dec  2 06:19 beta-t2q4.txt
+```
+
+---
+
+## Troubleshooting & Operational Notes
+
+| Issue | Root Cause | Resolution |
+| :--- | :--- | :--- |
+| `nothing to commit, working tree clean` before pushing | Developer changes were already committed on local `master` | Push directly with `git push -u origin master` |
+| Shared repository under `/usr/src/kodekloudrepos/` | Shared system directory owned by root/team outside `/home/sarah` | Verify file permissions and scope changes strictly to target files before committing or cleaning |
+| Accidental deletion risk during `git clean` | Untracked scratch files mixed with working tree | Always preview first with `git clean -dn` before running `git clean -df` |
+Capstone Review Summary
+Overall Result: 100% (Pass threshold: 70%) across all 5 tasks on ststor01.
+
+Q. 1 (18/100) — Repository Initialization: Created /home/sarah/story-blog-t1q3 and initialized .git on master with sarah:sarah ownership.
+
+Q. 2 (18/100) — Remote Synchronization: Confirmed origin (http://gitea:3000/sarah/story-blog-t1q10.git), pushed master (9a14aa8), and verified upstream tracking with a clean working tree.
+
+Q. 3 (24/100) — Staging Area Commit: Verified staged lion-and-mouse-t1q8.txt via git status and created root commit de25b60 with exact message Added the lion and mouse story.
+
+Q. 4 (24/100) — Targeted Content Fix: Located THE LIOON AND THE MOUSE on line 2 of lion-and-mouse.txt, corrected it to THE LION AND THE MOUSE, verified via git diff, and committed (9a8a5d4) with exact message Fix typo in story title.
+
+Q. 5 (16/100) — Safe Repository Cleanup: Removed stray untracked files using git clean -df without git add, git commit, or git push, leaving only .git and tracked beta-t2q4.txt with a clean status.
