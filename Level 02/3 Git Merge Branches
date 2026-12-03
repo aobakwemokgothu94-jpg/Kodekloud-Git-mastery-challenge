@@ -1,0 +1,129 @@
+Git Branch Creation, Feature Commit, Fast-Forward Merge & Remote Push (xfusion → master) — Stratos DC
+Overview
+This document provides the complete technical report, step-by-step execution workflow, command scripts, troubleshooting log, and full terminal output previews for managing feature development and branch synchronization in /usr/src/kodekloudrepos/demo (cloned from /opt/demo.git) on the Storage Server (ststor01) in the Stratos Datacenter for the Nautilus application development and DevOps teams.
+
+Task Objectives
+Connect to the Storage Server (ststor01) from jumphost.stratos.xfusioncorp.com.
+
+Navigate to /usr/src/kodekloudrepos/demo and create a new branch named xfusion from master.
+
+Copy /tmp/index.html (located on ststor01) into the repository working directory.
+
+Stage and commit index.html on the xfusion branch.
+
+Merge xfusion back into master.
+
+Push both xfusion and master branches to origin (/opt/demo.git).
+
+Target Infrastructure & Repository Specifications
+Parameter	Value
+Server Name	Storage Server
+Hostname	ststor01
+IP Address	10.244.13.57
+Access User	natasha (sudo privileges)
+Jump Host	jumphost.stratos.xfusioncorp.com (thor)
+Origin Remote Repository	/opt/demo.git
+Local Cloned Repository	/usr/src/kodekloudrepos/demo
+Source Artifact Copied	/tmp/index.html → /usr/src/kodekloudrepos/demo/index.html (27 bytes)
+Base Commit (master)	ff0e150 (initial commit)
+Feature & Merged Commit	bcbb302 (Add index.html in xfusion branch)
+Remote Branches Updated	origin/xfusion, origin/master
+Complete Execution Commands
+Step 1: Connect to Storage Server (ststor01) from Jump Host
+Bash
+ssh natasha@ststor01
+Step 2: Create xfusion Branch from master, Copy /tmp/index.html, and Commit
+Bash
+cd /usr/src/kodekloudrepos/demo
+sudo git checkout master
+sudo git checkout -b xfusion
+sudo cp /tmp/index.html .
+sudo git add index.html
+sudo git commit -m "Add index.html in xfusion branch"
+Step 3: Merge xfusion into master and Push Both Branches to origin
+Bash
+sudo git checkout master
+sudo git merge xfusion
+sudo git push origin xfusion
+sudo git push origin master
+Step 4: Verify Branch Pointers, Commit History, and File Presence
+Bash
+sudo git branch -vv
+sudo git log -n 2 --oneline --decorate
+ls -la /usr/src/kodekloudrepos/demo/index.html
+Full Terminal Execution Previews
+1. SSH Authentication, Branch Creation & Commit (xfusion Branch)
+Plaintext
+thor@jumphost ~$ ssh natasha@ststor01
+The authenticity of host 'ststor01 (10.244.13.57)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+natasha@ststor01's password: 
+
+[natasha@ststor01 ~]$ cd /usr/src/kodekloudrepos/demo
+[natasha@ststor01 demo]$ sudo git checkout master
+Already on 'master'
+Your branch is up to date with 'origin/master'.
+
+[natasha@ststor01 demo]$ sudo git checkout -b xfusion
+Switched to a new branch 'xfusion'
+
+[natasha@ststor01 demo]$ sudo cp /tmp/index.html .
+[natasha@ststor01 demo]$ sudo git add index.html
+[natasha@ststor01 demo]$ sudo git commit -m "Add index.html in xfusion branch"
+[xfusion bcbb302] Add index.html in xfusion branch
+ 1 file changed, 1 insertion(+)
+ create mode 100644 index.html
+2. Fast-Forward Merge into master & Remote Push (origin/xfusion and origin/master)
+Plaintext
+[natasha@ststor01 demo]$ sudo git checkout master
+Switched to branch 'master'
+Your branch is up to date with 'origin/master'.
+
+[natasha@ststor01 demo]$ sudo git merge xfusion
+Updating ff0e150..bcbb302
+Fast-forward
+ index.html | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 index.html
+
+[natasha@ststor01 demo]$ sudo git push origin xfusion
+Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 343 bytes | 343.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/demo.git
+ * [new branch]      xfusion -> xfusion
+
+[natasha@ststor01 demo]$ sudo git push origin master
+Total 0 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/demo.git
+   ff0e150..bcbb302  master -> master
+3. Post-Push Verification Preview
+Plaintext
+[natasha@ststor01 demo]$ sudo git branch -vv
+* master  bcbb302 [origin/master] Add index.html in xfusion branch
+  xfusion bcbb302 Add index.html in xfusion branch
+
+[natasha@ststor01 demo]$ sudo git log -n 2 --oneline --decorate
+bcbb302 (HEAD -> master, origin/xfusion, origin/master, xfusion) Add index.html in xfusion branch
+ff0e150 initial commit
+
+[natasha@ststor01 demo]$ ls -la /usr/src/kodekloudrepos/demo/index.html
+-rw-r--r-- 1 root root 27 Dec  3 07:07 /usr/src/kodekloudrepos/demo/index.html
+Troubleshooting & Technical Notes
+Observation / Consideration	Cause	Resolution / Verification
+Total 0 (delta 0) when running sudo git push origin master after sudo git push origin xfusion	Pushing xfusion first already transferred object bcbb302 to /opt/demo.git; pushing master only required updating the remote branch ref pointer (ff0e150..bcbb302).	Confirmed via git log -n 2 --oneline --decorate that HEAD -> master, xfusion, origin/master, and origin/xfusion all point to commit bcbb302.
+Root-owned repository under /usr/src/kodekloudrepos/demo	Git safe.directory security checks prevent non-root user natasha from modifying or pushing root-owned repositories directly.	Executed all cp and git commands with sudo so file permissions and remote updates in /opt/demo.git succeeded without ownership errors.
+End-State Verification Checklist
+Created feature branch xfusion from master in /usr/src/kodekloudrepos/demo.
+
+Copied /tmp/index.html into /usr/src/kodekloudrepos/demo/index.html (27 bytes) and committed on xfusion (bcbb302).
+
+Merged xfusion into master cleanly via fast-forward (ff0e150..bcbb302).
+
+Pushed both xfusion and master branches to /opt/demo.git (origin/xfusion and origin/master synchronized at bcbb302).
