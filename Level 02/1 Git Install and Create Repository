@@ -1,0 +1,153 @@
+Git Installation & Non-Bare Repository Initialization (/opt/beta.git) — Stratos DC
+Overview
+This document provides the complete technical report, execution steps, command scripts, troubleshooting log, and terminal output previews for installing git and initializing a standard (non-bare) Git repository on the Storage Server (ststor01) in the Stratos Datacenter for the Nautilus development and DevOps teams.
+
+Task Objectives
+Connect to the Storage Server (ststor01) from jumphost.stratos.xfusioncorp.com.
+
+Install the git package using yum on ststor01.
+
+Initialize a standard (non-bare) Git repository at /opt/beta.git (containing a working tree and .git subdirectory rather than a bare repository layout).
+
+Target Infrastructure Specifications
+Parameter	Value
+Server Name	Storage Server
+Hostname	ststor01
+IP Address	10.244.29.230
+Operating System	CentOS Stream 9 (x86_64)
+Access User	natasha (sudo privileges)
+Jump Host	jumphost.stratos.xfusioncorp.com (thor)
+Target Repository Path	/opt/beta.git
+Repository Type	Non-bare (core.bare = false, initialized with /opt/beta.git/.git/)
+Complete Execution Commands
+Step 1: Connect to Storage Server (ststor01) from Jump Host
+Bash
+ssh natasha@ststor01
+Step 2: Install git via yum and Initialize /opt/beta.git
+Bash
+sudo yum install -y git
+sudo git init /opt/beta.git
+Step 3: Verify Git Version, Directory Layout, and Non-Bare Configuration
+Bash
+git --version
+ls -la /opt/beta.git
+sudo git -C /opt/beta.git rev-parse --is-bare-repository
+Full Terminal Execution Previews
+1. SSH Authentication & Package Installation (yum install -y git)
+Plaintext
+thor@jumphost ~$ ssh natasha@ststor01
+The authenticity of host 'ststor01 (10.244.29.230)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+natasha@ststor01's password: 
+
+[natasha@ststor01 ~]$ sudo yum install -y git
+CentOS Stream 9 - BaseOS                            9.4 MB/s | 3.6 MB     00:00    
+CentOS Stream 9 - AppStream                          15 MB/s |  13 MB     00:00    
+CentOS Stream 9 - Extras packages                    29 kB/s |  22 kB     00:00    
+Docker CE Stable - x86_64                           1.4 MB/s |  93 kB     00:00    
+Extra Packages for Enterprise Linux 9 - x86_64       11 MB/s |  20 MB     00:01    
+Extra Packages for Enterprise Linux 9 openh264 (Fro 4.4 kB/s | 2.5 kB     00:00    
+Extra Packages for Enterprise Linux 9 - Next - x86_ 2.0 MB/s | 412 kB     00:00    
+Dependencies resolved.
+====================================================================================
+ Package                Architecture Version                  Repository       Size
+====================================================================================
+Installing:
+ git                    x86_64       2.52.0-1.el9             appstream        39 k
+Installing dependencies:
+ git-core               x86_64       2.52.0-1.el9             appstream       5.0 M
+ git-core-doc           noarch       2.52.0-1.el9             appstream       3.1 M
+ less                   x86_64       590-6.el9                baseos          162 k
+ perl-Error             noarch       1:0.17029-7.el9          appstream        42 k
+ perl-Git               noarch       2.52.0-1.el9             appstream        37 k
+ perl-TermReadKey       x86_64       2.38-11.el9              appstream        37 k
+ perl-lib               x86_64       0.65-484.el9             appstream        13 k
+
+Transaction Summary
+====================================================================================
+Install  8 Packages
+
+Total download size: 8.5 M
+Installed size: 43 M
+Downloading Packages:
+(1/8): less-590-6.el9.x86_64.rpm                    229 kB/s | 162 kB     00:00    
+(2/8): git-core-doc-2.52.0-1.el9.noarch.rpm         8.3 MB/s | 3.1 MB     00:00    
+(3/8): git-2.52.0-1.el9.x86_64.rpm                   34 kB/s |  39 kB     00:01    
+(4/8): perl-Error-0.17029-7.el9.noarch.rpm          686 kB/s |  42 kB     00:00    
+(5/8): perl-Git-2.52.0-1.el9.noarch.rpm             425 kB/s |  37 kB     00:00    
+(6/8): perl-TermReadKey-2.38-11.el9.x86_64.rpm      244 kB/s |  37 kB     00:00    
+(7/8): git-core-2.52.0-1.el9.x86_64.rpm             3.8 MB/s | 5.0 MB     00:01    
+(8/8): perl-lib-0.65-484.el9.x86_64.rpm              64 kB/s |  13 kB     00:00    
+------------------------------------------------------------------------------------
+Total                                               3.9 MB/s | 8.5 MB     00:02     
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                            1/1 
+  Installing       : perl-lib-0.65-484.el9.x86_64                               1/8 
+  Installing       : perl-TermReadKey-2.38-11.el9.x86_64                        2/8 
+  Installing       : perl-Error-1:0.17029-7.el9.noarch                          3/8 
+  Installing       : less-590-6.el9.x86_64                                      4/8 
+  Installing       : git-core-2.52.0-1.el9.x86_64                               5/8 
+  Installing       : git-core-doc-2.52.0-1.el9.noarch                           6/8 
+  Installing       : perl-Git-2.52.0-1.el9.noarch                               7/8 
+  Installing       : git-2.52.0-1.el9.x86_64                                    8/8 
+  Running scriptlet: git-2.52.0-1.el9.x86_64                                    8/8 
+  Verifying        : less-590-6.el9.x86_64                                      1/8 
+  Verifying        : git-2.52.0-1.el9.x86_64                                    2/8 
+  Verifying        : git-core-2.52.0-1.el9.x86_64                               3/8 
+  Verifying        : git-core-doc-2.52.0-1.el9.noarch                           4/8 
+  Verifying        : perl-Error-1:0.17029-7.el9.noarch                          5/8 
+  Verifying        : perl-Git-2.52.0-1.el9.noarch                               6/8 
+  Verifying        : perl-TermReadKey-2.38-11.el9.x86_64                        7/8 
+  Verifying        : perl-lib-0.65-484.el9.x86_64                               8/8 
+
+Installed:
+  git-2.52.0-1.el9.x86_64                      git-core-2.52.0-1.el9.x86_64         
+  git-core-doc-2.52.0-1.el9.noarch             less-590-6.el9.x86_64                
+  perl-Error-1:0.17029-7.el9.noarch            perl-Git-2.52.0-1.el9.noarch         
+  perl-TermReadKey-2.38-11.el9.x86_64          perl-lib-0.65-484.el9.x86_64         
+
+Complete!
+2. Repository Initialization (sudo git init /opt/beta.git)
+Plaintext
+[natasha@ststor01 ~]$ sudo git init /opt/beta.git
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint:   git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint:   git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /opt/beta.git/.git/
+3. Post-Configuration Verification Preview
+Plaintext
+[natasha@ststor01 ~]$ git --version
+git version 2.52.0
+
+[natasha@ststor01 ~]$ ls -la /opt/beta.git
+total 12
+drwxr-xr-x 3 root root 4096 Dec  3 06:40 .
+drwxr-xr-x 1 root root 4096 Dec  3 06:40 ..
+drwxr-xr-x 6 root root 4096 Dec  3 06:40 .git
+Troubleshooting & Technical Notes
+Observation / Error	Cause	Resolution / Verification
+fatal: detected dubious ownership in repository at '/opt/beta.git' when running git -C /opt/beta.git rev-parse --is-bare-repository as natasha	Git 2.35.2+ enforces directory ownership security checks (CVE-2022-24765). Because sudo git init /opt/beta.git created /opt/beta.git owned by root:root, executing git commands without sudo as natasha triggers the ownership warning.	Run verification commands as root (sudo git -C /opt/beta.git rev-parse --is-bare-repository), which confirms false (non-bare repository).
+Naming convention /opt/beta.git vs. --bare flag	Although .git suffixes are commonly associated with bare repositories, git init /opt/beta.git without --bare initializes a standard working-tree repository containing /opt/beta.git/.git/.	Verified via ls -la /opt/beta.git showing .git subdirectory and Initialized empty Git repository in /opt/beta.git/.git/.
+End-State Verification Checklist
+git package (git-2.52.0-1.el9.x86_64) and all 7 dependencies installed cleanly via yum on ststor01.
+
+Directory /opt/beta.git initialized at exact path /opt/beta.git.
+
+Repository confirmed as non-bare (Initialized empty Git repository in /opt/beta.git/.git/).
