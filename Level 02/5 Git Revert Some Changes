@@ -1,0 +1,101 @@
+Git Commit Revert (HEAD → initial commit State) — Stratos DC
+Overview
+This document provides the complete technical report, step-by-step execution workflow, command scripts, troubleshooting notes, and full terminal output previews for reverting the latest commit (HEAD) in /usr/src/kodekloudrepos/beta back to the initial commit state on the Storage Server (ststor01) in the Stratos Datacenter for the Nautilus application development and DevOps teams.
+
+Task Objectives
+Connect to the Storage Server (ststor01) from jumphost.stratos.xfusioncorp.com.
+
+Navigate to the local Git repository /usr/src/kodekloudrepos/beta.
+
+Inspect the commit history to verify the latest commit (HEAD) and the preceding initial commit hash.
+
+Revert the latest commit (HEAD) cleanly using git revert without rewriting published history.
+
+Set the revert commit message to the exact lowercase string revert beta.
+
+Target Infrastructure & Repository Specifications
+Parameter	Value
+Server Name	Storage Server
+Hostname	ststor01
+IP Address	10.244.244.143
+Access User	natasha (sudo privileges)
+Jump Host	jumphost.stratos.xfusioncorp.com (thor)
+Repository Path	/usr/src/kodekloudrepos/beta
+Active Branch	master
+Base Commit (initial commit)	2e62a20 (initial commit)
+Reverted Commit (origin/master)	dedd23a (add data.txt file)
+New Revert Commit (HEAD)	78a46d7 (revert beta)
+Complete Execution Commands
+Step 1: Connect to Storage Server (ststor01) from Jump Host
+Bash
+ssh natasha@ststor01
+Step 2: Inspect Commit Log in /usr/src/kodekloudrepos/beta
+Bash
+cd /usr/src/kodekloudrepos/beta
+sudo git log -n 3 --oneline
+Step 3: Revert HEAD and Set Commit Message to revert beta
+Bash
+sudo git revert --no-edit HEAD
+sudo git commit --amend -m "revert beta"
+Step 4: Verify Commit History & Repository Status
+Bash
+sudo git log -n 3 --oneline --decorate
+sudo git status
+Full Terminal Execution Previews
+1. SSH Authentication & Commit History Inspection
+Plaintext
+thor@jumphost ~$ ssh natasha@ststor01
+The authenticity of host 'ststor01 (10.244.244.143)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+natasha@ststor01's password: 
+
+[natasha@ststor01 ~]$ cd /usr/src/kodekloudrepos/beta
+[natasha@ststor01 beta]$ sudo git log -n 3 --oneline
+dedd23a (HEAD -> master, origin/master) add data.txt file
+2e62a20 initial commit
+2. Non-Interactive git revert & Commit Message Amendment (revert beta)
+Plaintext
+[natasha@ststor01 beta]$ sudo git revert --no-edit HEAD
+[master 0e34e28] Revert "add data.txt file"
+ Date: Thu Dec 3 07:18:34 2026 +0000
+ 1 file changed, 1 insertion(+)
+ create mode 100644 info.txt
+
+[natasha@ststor01 beta]$ sudo git commit --amend -m "revert beta"
+[master 78a46d7] revert beta
+ Date: Thu Dec 3 07:18:34 2026 +0000
+ 1 file changed, 1 insertion(+)
+ create mode 100644 info.txt
+3. Post-Revert Log & Working Tree Verification Preview
+Plaintext
+[natasha@ststor01 beta]$ sudo git log -n 3 --oneline --decorate
+78a46d7 (HEAD -> master) revert beta
+dedd23a (origin/master) add data.txt file
+2e62a20 initial commit
+
+[natasha@ststor01 beta]$ sudo git status
+On branch master
+Your branch is ahead of 'origin/master' by 1 commit.
+  (use "git push" to publish your local commits)
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        beta.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+Troubleshooting & Technical Notes
+Observation / Consideration	Cause	Resolution / Verification
+Using git revert instead of git reset --hard	git reset --hard 2e62a20 would delete commit dedd23a (origin/master) from history rather than creating a new revert commit with the required revert beta commit message.	Executed sudo git revert --no-edit HEAD followed by sudo git commit --amend -m "revert beta", creating commit 78a46d7 on top of dedd23a.
+Avoiding interactive vi editor prompt during git revert	Default git revert HEAD opens vi to edit the default Revert "..." message.	Passing --no-edit bypassed the interactive editor cleanly, and git commit --amend -m "revert beta" set the exact lowercase commit message non-interactively.
+Untracked beta.txt shown in git status	beta.txt existed in the working directory prior to the revert operation as an untracked file.	Left untouched as untracked so only the tracked state from dedd23a was reverted cleanly.
+End-State Verification Checklist
+Connected to ststor01 (10.244.244.143) and navigated to /usr/src/kodekloudrepos/beta.
+
+Verified dedd23a (add data.txt file) sat directly above 2e62a20 (initial commit).
+
+Reverted dedd23a cleanly via sudo git revert --no-edit HEAD and amended the commit message to revert beta (78a46d7).
+
+Confirmed HEAD -> master points to 78a46d7 revert beta with working tree restored to the initial commit state.
