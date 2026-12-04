@@ -1,0 +1,80 @@
+# Selective Commit Integration with Git Cherry-Pick (`ecommerce` Repository)
+
+## Overview
+This task demonstrates how to selectively merge a single completed commit (`Update info.txt`) from an active development branch (`feature`) into the production branch (`master`) using `git cherry-pick`, without bringing over incomplete work-in-progress commits (`Update welcome.txt`), and push the updated history to the bare remote repository on the **Storage Server (`ststor01`)** in **Stratos Datacenter**.
+
+---
+
+## Infrastructure & Repository Details
+* **Target Host:** Storage Server (`ststor01`)
+* **Bare Remote Repository:** `/opt/ecommerce.git`
+* **Local Cloned Repository:** `/usr/src/kodekloudrepos/ecommerce`
+* **Branches:** `master` (production) and `feature` (active development)
+* **Target Commit Hash:** `7555b94` (`Update info.txt`)
+* **Resulting Master Commit Hash:** `c605771` (`Update info.txt`)
+
+---
+
+## Task Requirements
+1. Connect to the Storage Server (`ststor01`) and navigate to `/usr/src/kodekloudrepos/ecommerce`.
+2. Identify the commit with the message `Update info.txt` on the `feature` branch while leaving work-in-progress commits (`Update welcome.txt`) isolated on `feature`.
+3. Cherry-pick only the `Update info.txt` commit (`7555b94`) onto the `master` branch.
+4. Push the updated `master` branch to the remote repository (`origin master` at `/opt/ecommerce.git`).
+
+---
+
+## Step-by-Step CLI Commands
+
+### 1. Connect to `ststor01` and Switch to `root`
+```bash
+ssh natasha@ststor01
+sudo su -
+cd /usr/src/kodekloudrepos/ecommerce
+2. Inspect Commit History on feature
+Bash
+git log feature --oneline
+3. Switch to master, Cherry-Pick the Commit, Verify, and Push
+Bash
+git checkout master
+git cherry-pick 7555b94
+git log -n 3 --oneline
+git push origin master
+Terminal Execution Preview
+Plaintext
+thor@jumphost ~$ ssh natasha@ststor01
+natasha@ststor01's password: 
+[natasha@ststor01 ~]$ sudo su -
+[root@ststor01 ~]# cd /usr/src/kodekloudrepos/ecommerce
+[root@ststor01 ecommerce]# git log feature --oneline
+8783db3 (HEAD -> feature, origin/feature) Update welcome.txt
+7555b94 Update info.txt
+f4402a3 (origin/master, master) Add welcome.txt
+7e85d81 initial commit
+
+[root@ststor01 ecommerce]# git checkout master
+Switched to branch 'master'
+Your branch is up to date with 'origin/master'.
+
+[root@ststor01 ecommerce]# git cherry-pick 7555b94
+[master c605771] Update info.txt
+ Date: Fri Dec 4 12:16:15 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+[root@ststor01 ecommerce]# git log -n 3 --oneline
+c605771 (HEAD -> master) Update info.txt
+f4402a3 (origin/master) Add welcome.txt
+7e85d81 initial commit
+
+[root@ststor01 ecommerce]# git push origin master
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 314 bytes | 314.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/ecommerce.git
+   f4402a3..c605771  master -> master
+Troubleshooting & Engineering Notes
+Issue / Concept	Root Cause	Resolution
+fatal: detected dubious ownership in repository	/usr/src/kodekloudrepos/ecommerce is owned by root, triggering Git's ownership security check when accessed as user natasha.	Escalated to root via sudo su - before running Git commands so file locks and remote bare repo writes to /opt/ecommerce.git succeed cleanly.
+Why git cherry-pick instead of git merge	Merging feature into master would pull in incomplete work-in-progress commits (8783db3 Update welcome.txt).	git cherry-pick 7555b94 replays only the single approved commit onto master as a clean new commit (c605771).
