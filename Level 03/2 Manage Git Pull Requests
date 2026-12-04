@@ -1,0 +1,103 @@
+# Enforcing Peer-Reviewed Pull Request Workflows in Gitea (`sarah/story-blog`)
+
+## Overview
+This project demonstrates a branch-protected Git collaboration workflow using **Gitea** and the **Storage Server (`ststor01`)** in **Stratos Datacenter**. Instead of pushing directly to `master`, feature contributions are developed on a dedicated branch (`story/fox-and-grapes`), inspected via Git commit history, submitted as a Pull Request (`#1`), peer-reviewed and approved by an assigned reviewer (`tom`), and merged into `master`.
+
+---
+
+## Infrastructure & Repository Details
+* **Target Host:** Storage Server (`ststor01`)
+* **Gitea Repository:** `sarah/story-blog`
+* **Source Branch:** `story/fox-and-grapes`
+* **Destination Branch:** `master`
+* **Pull Request Title:** `Added fox-and-grapes story` (`#1`)
+* **Feature Commit Hash:** `b3c8a2419916b8caa7f91f6c48870aacda99e8d`
+* **Accounts & Roles:**
+  * `max` (`Max_pass123`) — Feature author & Pull Request creator
+  * `tom` (`Tom_pass123`) — Assigned peer reviewer & Pull Request approver
+  * `sarah` — Repository owner (`sarah/story-blog`)
+
+---
+
+## Task Requirements
+1. SSH into `ststor01` as user `max` (`Max_pass123`) and locate the cloned repository under `/home/max`.
+2. Inspect the repository contents and verify commit history, author metadata, and messages using `git log` (confirming Sarah's prior story commits alongside Max's new commit on `story/fox-and-grapes`).
+3. Log into the **Gitea UI** as `max` (`Max_pass123`) and open a Pull Request:
+   * **Title:** `Added fox-and-grapes story`
+   * **Merge into (destination):** `master`
+   * **Pull from (source):** `story/fox-and-grapes`
+4. Assign `tom` as a **Reviewer** on the Pull Request.
+5. Sign out of `max`, log into the **Gitea UI** as `tom` (`Tom_pass123`), review the diff (`fox-and-grapes.txt`), **Approve** the changes, and **Merge** the Pull Request into `master`.
+
+---
+
+## Step-by-Step CLI & Gitea UI Workflow
+
+### 1. SSH into `ststor01` and Inspect Commit History
+```bash
+ssh max@ststor01
+cd ~/story-blog
+git status
+git branch -a
+git log
+2. Create Pull Request & Assign Reviewer (max)
+Open the Gitea UI and sign in with username max and password Max_pass123.
+
+Navigate to sarah/story-blog → Pull Requests → New Pull Request.
+
+Set merge into to master and pull from to story/fox-and-grapes.
+
+Set the title to Added fox-and-grapes story, select tom under Reviewers on the right sidebar, and click Create Pull Request.
+
+3. Review, Approve & Merge (tom)
+Sign out of max and sign in to Gitea with username tom and password Tom_pass123.
+
+Navigate to sarah/story-blog → Pull Requests → Added fox-and-grapes story #1.
+
+Open Files Changed, click Review → select Approve → click Submit Review.
+
+Return to Conversation and click Create merge commit → confirm Create merge commit.
+
+Terminal & Gitea Execution Preview
+Terminal Commit Log Preview (max@ststor01)
+Plaintext
+commit b3c8a2419916b8caa7f91f6c48870aacda99e8d (HEAD -> story/fox-and-grapes, origin/story/fox-and-grapes)
+Author: Max <max@stratos.xfusioncorp.com>
+Date:   Fri Dec 4 12:31:24 2026 +0000
+
+    Added fox-and-grapes story
+
+commit 64ddbe5a40206450ea670ec9c446612cd633f798 (origin/master, origin/HEAD, master)
+Merge: 33f5cd0 046d3db
+Author: sarah <sarah@stratos.xfusioncorp.com>
+Date:   Fri Dec 4 12:31:22 2026 +0000
+
+    Merge branch 'story/frogs-and-ox'
+
+commit 33f5cd0f9f0f8470cfc035a4a4ff1d08bd1a7a49
+Author: sarah <sarah@stratos.xfusioncorp.com>
+Date:   Fri Dec 4 12:31:22 2026 +0000
+
+    Fix typo in story title
+
+commit 046d3db283f3e14aa667ed5c665fd2841e084edc
+Author: sarah <sarah@stratos.xfusioncorp.com>
+Date:   Fri Dec 4 12:31:22 2026 +0000
+
+    Completed frogs-and-ox story
+Pull Request Diff & Review Lifecycle Preview (Gitea UI)
+Plaintext
+Pull Request #1: Added fox-and-grapes story
+Source: story/fox-and-grapes  --->  Target: master
+Changed Files: 1 (+21 additions, 0 deletions) — fox-and-grapes.txt
+
+Activity Timeline:
+- max added 1 commit: b3c8a24199 ("Added fox-and-grapes story")
+- max requested review from tom
+- tom approved these changes
+- tom merged commit b3c8a24199 into master (Create merge commit)
+Key Workflow & Troubleshooting Notes
+Stage / UI Detail	Observation	Resolution
+Gitea 1.25 Merge Button Label	After approval, Gitea displays a blue Create merge commit button instead of a green "Merge Pull Request" button.	Click Create merge commit and confirm Create merge commit in the expanded confirmation dialog to finalize the merge into master.
+Terminal Verification Requirement	Checking commit history in the cloned repository on ststor01 confirms author metadata (Max <max@stratos.xfusioncorp.com> and sarah <sarah@stratos.xfusioncorp.com>) before merging.	Execute git log inside ~/story-blog on ststor01 prior to submitting task validation.
+Branch Protection Principle	Prevents unreviewed commits from reaching master directly.	Requires feature branches (story/*), explicit reviewer assignment (tom), formal code review approval, and merge commit tracking.
