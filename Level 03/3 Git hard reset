@@ -1,0 +1,61 @@
+# Git Reset & History Cleanup — `/usr/src/kodekloudrepos/blog`
+
+## Task Summary
+Cleaned up test commits on `/usr/src/kodekloudrepos/blog` on the Storage Server (`ststor01`) in Stratos DC so that `HEAD` and the `master` branch point back to `add data.txt file`, leaving only two commits in the history (`add data.txt file` and `initial commit`), and force-pushed the updated history to `origin` (`/opt/blog.git`).
+
+## Execution Steps
+
+1. **Connect to the Storage Server (`ststor01`) and inspect commit history:**
+   ```bash
+   ssh natasha@ststor01
+   cd /usr/src/kodekloudrepos/blog
+   sudo git log --oneline
+Hard-reset HEAD and the working tree to add data.txt file:
+
+Bash
+sudo git reset --hard $(sudo git log --grep="add data.txt file" -n 1 --format=%H)
+Verify branch and force-push to origin:
+
+Bash
+sudo git branch
+sudo git push -f origin HEAD
+Verify final commit log and working tree state:
+
+Bash
+sudo git log --oneline
+sudo git status
+Terminal Execution Previews
+Commit Inspection & Hard Reset
+Plaintext
+[natasha@ststor01 ~]$ cd /usr/src/kodekloudrepos/blog
+sudo git log --oneline
+8164609 (HEAD -> master, origin/master) Test Commit10
+3ef9d74 Test Commit9
+a2056c1 Test Commit8
+76cc287 Test Commit7
+375c065 Test Commit6
+9eee4ae Test Commit5
+1b1b870 Test Commit4
+7d1710f Test Commit3
+18860d5 Test Commit2
+5e25a24 Test Commit1
+2da6419 add data.txt file
+7f07f27 initial commit
+[natasha@ststor01 blog]$ sudo git reset --hard $(sudo git log --grep="add data.txt file" -n 1 --format=%H)
+HEAD is now at 2da6419 add data.txt file
+Force Push & Final Verification
+Plaintext
+[natasha@ststor01 blog]$ sudo git branch
+sudo git push -f origin HEAD
+* master
+Total 0 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/blog.git
+ + 8164609...2da6419 HEAD -> master (forced update)
+[natasha@ststor01 blog]$ sudo git log --oneline
+2da6419 (HEAD -> master, origin/master) add data.txt file
+7f07f27 initial commit
+[natasha@ststor01 blog]$ sudo git status
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
