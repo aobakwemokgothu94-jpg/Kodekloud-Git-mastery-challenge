@@ -1,0 +1,159 @@
+Markdown
+# Gitea Repository Setup, Branching & Typo Fix — Stratos DC (`story_beta`)
+
+## Task Overview
+A new developer (`max`) on the Nautilus development team was assigned a new project requiring a repository named `story_beta` in Gitea (`max/story_beta`), cloned under `/home/max` on the Storage Server (`ststor01`). The workflow required populating `main` in a single commit (`"add stories"`) with all files from `/usr/finance`, creating a `max_demo` branch from `main`, copying `/tmp/stories/story-index-max.txt`, replacing the typo `Mooose` with `Mouse`, and pushing `max_demo` in a single commit (`"typo fixed for Mooose"`).
+
+---
+
+## Environment & Credential Details
+| Parameter | Value |
+| :--- | :--- |
+| **Gitea Account** | `max` (Password: `Max_pass123`) |
+| **Gitea Repository** | `max/story_beta` |
+| **Gitea Clone URL** | `https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git` |
+| **Target Server** | Storage Server (`ststor01`) |
+| **SSH User** | `max` (Password: `Max_pass123`) |
+| **Local Clone Path** | `/home/max/story_beta` |
+| **Source Directories** | `/usr/finance` and `/tmp/stories/story-index-max.txt` |
+| **Branches & Commits** | `main` (`1884d8c`: `"add stories"`), `max_demo` (`330398d`: `"typo fixed for Mooose"`) |
+
+---
+
+## Execution Steps & Terminal Previews
+
+### 1. Create `story_beta` in the Gitea Web UI
+1. Click the **Gitea UI** button on the top bar and sign in with username `max` and password `Max_pass123`.
+2. Open **New Repository**, set **Owner** to `max`, set **Repository Name** to `story_beta`, keep `main` as the default branch, leave optional templates/files blank so the repository starts empty, and click **Create Repository**.
+3. Copy the repository clone URL (`https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git`) and save a screenshot/recording for task review.
+
+### 2. SSH into `ststor01`, Handle Existing Directory & Clone `story_beta`
+Connect from `jumphost` to `ststor01` as `max`. Because `/home/max/story_beta` already existed as a non-empty directory without `.git`, move it to `/tmp/story_beta_files`, clone `story_beta` cleanly into `/home/max/story_beta`, and set the local Git author details:
+
+```bash
+ssh max@ststor01
+cd /home/max
+mv /home/max/story_beta /tmp/story_beta_files
+git clone [https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git](https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git)
+cd /home/max/story_beta
+git config user.name "max"
+git config user.email "max@stratos.local"
+Terminal Preview:
+
+Plaintext
+thor@jumphost ~$ ssh max@ststor01
+The authenticity of host 'ststor01 (10.244.226.134)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+max@ststor01's password: 
+[max@ststor01 ~]$ cd /home/max
+mv /home/max/story_beta /tmp/story_beta_files
+git clone [https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git](https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git)
+cd /home/max/story_beta
+git config user.name "max"
+git config user.email "max@stratos.local"
+Cloning into 'story_beta'...
+warning: You appear to have cloned an empty repository.
+[max@ststor01 story_beta]$ 
+3. Copy /usr/finance Files & Push to main ("add stories")
+Switch to main, copy all files from /usr/finance (frogs-and-ox.txt and lion-and-mouse.txt), commit them in a single commit with message "add stories", and push to origin/main using Gitea credentials (max / Max_pass123):
+
+Bash
+cd /home/max/story_beta
+git checkout -B main
+cp -rn /usr/finance/. /home/max/story_beta/
+git status
+git add .
+git commit -m "add stories"
+git push -u origin main
+Terminal Preview:
+
+Plaintext
+[max@ststor01 story_beta]$ cd /home/max/story_beta
+git checkout -B main
+cp -rn /usr/finance/. /home/max/story_beta/
+git status
+git add .
+git commit -m "add stories"
+git push -u origin main
+Switched to a new branch 'main'
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        frogs-and-ox.txt
+        lion-and-mouse.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+[main (root-commit) 1884d8c] add stories
+ 2 files changed, 42 insertions(+)
+ create mode 100644 frogs-and-ox.txt
+ create mode 100644 lion-and-mouse.txt
+Username for '[https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com](https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com)': max
+Password for '[https://max@3000-port-ii5zugb4pwais4wl.labs.kodekloud.com](https://max@3000-port-ii5zugb4pwais4wl.labs.kodekloud.com)': 
+Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (4/4), done.
+Writing objects: 100% (4/4), 1.17 KiB | 1.17 MiB/s, done.
+Total 4 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: . Processing 1 references
+remote: Processed 1 references in total
+To [https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git](https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git)
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+[max@ststor01 story_beta]$ 
+4. Create max_demo, Fix Mooose -> Mouse, and Push ("typo fixed for Mooose")
+Create the max_demo branch from main, copy /tmp/stories/story-index-max.txt, replace Mooose with Mouse, verify the replacement, and push in a single commit with message "typo fixed for Mooose":
+
+Bash
+cd /home/max/story_beta
+git checkout -b max_demo
+cp /tmp/stories/story-index-max.txt /home/max/story_beta/
+sed -i 's/Mooose/Mouse/g' /home/max/story_beta/story-index-max.txt
+grep -n "Mouse" /home/max/story_beta/story-index-max.txt
+git add story-index-max.txt
+git commit -m "typo fixed for Mooose"
+git push -u origin max_demo
+Terminal Preview:
+
+Plaintext
+[max@ststor01 story_beta]$ cd /home/max/story_beta
+git checkout -b max_demo
+cp /tmp/stories/story-index-max.txt /home/max/story_beta/
+sed -i 's/Mooose/Mouse/g' /home/max/story_beta/story-index-max.txt
+grep -n "Mouse" /home/max/story_beta/story-index-max.txt
+git add story-index-max.txt
+git commit -m "typo fixed for Mooose"
+git push -u origin max_demo
+Switched to a new branch 'max_demo'
+1:1. The Lion and the Mouse
+[max_demo 330398d] typo fixed for Mooose
+ 1 file changed, 4 insertions(+)
+ create mode 100644 story-index-max.txt
+Username for '[https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com](https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com)': max
+Password for '[https://max@3000-port-ii5zugb4pwais4wl.labs.kodekloud.com](https://max@3000-port-ii5zugb4pwais4wl.labs.kodekloud.com)': 
+Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 393 bytes | 393.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: 
+remote: Create a new pull request for 'max_demo':
+remote:   [http://gitea.stratos.xfusioncorp.com:3000/max/story_beta/pulls/new/max_demo](http://gitea.stratos.xfusioncorp.com:3000/max/story_beta/pulls/new/max_demo)
+remote: 
+remote: . Processing 1 references
+remote: Processed 1 references in total
+To [https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git](https://3000-port-ii5zugb4pwais4wl.labs.kodekloud.com/max/story_beta.git)
+ * [new branch]      max_demo -> max_demo
+branch 'max_demo' set up to track 'origin/max_demo'.
+[max@ststor01 story_beta]$ 
+Key Takeaways
+git clone requires a non-existent or empty target directory; moving pre-existing files out of /home/max/story_beta first avoids destination path errors.
+
+Always commit exact requested messages ("add stories" on main and "typo fixed for Mooose" on max_demo) and verify text replacements (1. The Lion and the Mouse) before pushing each branch to origin.
