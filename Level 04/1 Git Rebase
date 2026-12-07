@@ -1,0 +1,119 @@
+Markdown
+# Git Branch Rebase (`feature` onto `master`) — Stratos DC (`demo`)
+
+## Task Overview
+A developer on the Nautilus application development team was working on the `feature` branch inside `/usr/src/kodekloudrepos/demo` on the Storage Server (`ststor01`) in Stratos DC while new commits were pushed to `master`. The objective was to rebase `feature` onto `master` so all feature changes remain intact on top of the latest `master` commit with a clean linear history (no merge commits), and push the rebased `feature` branch to `origin` (`/opt/demo.git`).
+
+---
+
+## Environment Details
+| Parameter | Value |
+| :--- | :--- |
+| **Target Server** | Storage Server (`ststor01`) |
+| **User** | `natasha` |
+| **Repository Path** | `/usr/src/kodekloudrepos/demo` |
+| **Remote Origin** | `/opt/demo.git` |
+| **Base Branch** | `master` (`c151369`) |
+| **Rebased Branch** | `feature` (`0cb8460` -> `cd6582e`) |
+
+---
+
+## Execution Steps & Terminal Previews
+
+### 1. SSH into the Storage Server
+Connect from `jumphost` to `ststor01` using the `natasha` user account:
+
+```bash
+ssh natasha@ststor01
+2. Inspect Branches & Commit Graph
+Navigate to the repository directory and verify the working tree, branch list, and diverged commit graph:
+
+Bash
+cd /usr/src/kodekloudrepos/demo
+sudo git status
+sudo git branch -a
+sudo git log --oneline --graph --all
+Terminal Preview:
+
+Plaintext
+[natasha@ststor01 ~]$ cd /usr/src/kodekloudrepos/demo
+[natasha@ststor01 demo]$ sudo git status
+On branch feature
+nothing to commit, working tree clean
+
+[natasha@ststor01 demo]$ sudo git branch -a
+* feature
+  master
+  remotes/origin/feature
+  remotes/origin/master
+
+[natasha@ststor01 demo]$ sudo git log --oneline --graph --all
+* 0cb8460 (HEAD -> feature, origin/feature) Add new feature
+| * c151369 (origin/master, master) Update info.txt
+|/  
+* 75c0cc6 initial commit
+3. Sync master & Rebase feature onto master
+Ensure master matches origin/master, switch back to feature, and replay its commits linearly on top of master:
+
+Bash
+sudo git fetch origin
+sudo git checkout master
+sudo git pull origin master
+sudo git checkout feature
+sudo git rebase master
+Terminal Preview:
+
+Plaintext
+[natasha@ststor01 demo]$ sudo git fetch origin
+[natasha@ststor01 demo]$ sudo git checkout master
+Switched to branch 'master'
+Your branch is up to date with 'origin/master'.
+
+[natasha@ststor01 demo]$ sudo git pull origin master
+From /opt/demo
+ * branch            master     -> FETCH_HEAD
+Already up to date.
+
+[natasha@ststor01 demo]$ sudo git checkout feature
+Switched to branch 'feature'
+
+[natasha@ststor01 demo]$ sudo git rebase master
+Successfully rebased and updated refs/heads/feature.
+4. Push the Rebased feature Branch to Origin
+Safely update the remote feature branch on /opt/demo.git using --force-with-lease:
+
+Bash
+sudo git push origin feature --force-with-lease
+Terminal Preview:
+
+Plaintext
+[natasha@ststor01 demo]$ sudo git push origin feature --force-with-lease
+Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 296 bytes | 296.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/demo.git
+ + 0cb8460...cd6582e feature -> feature (forced update)
+Final Verification
+Confirm a clean working tree and a single linear commit history with no merge commits:
+
+Bash
+sudo git status
+sudo git log --oneline --graph --all
+Terminal Preview:
+
+Plaintext
+[natasha@ststor01 demo]$ sudo git status
+On branch feature
+nothing to commit, working tree clean
+
+[natasha@ststor01 demo]$ sudo git log --oneline --graph --all
+* cd6582e (HEAD -> feature, origin/feature) Add new feature
+* c151369 (origin/master, origin/HEAD, master) Update info.txt
+* 75c0cc6 initial commit
+Key Takeaways
+git rebase master replays commits from feature onto the tip of master (75c0cc6 -> c151369 -> cd6582e), avoiding extra merge commits while preserving all feature changes.
+
+git push origin feature --force-with-lease safely updates the rewritten remote branch history without overwriting unexpected upstream commits.
