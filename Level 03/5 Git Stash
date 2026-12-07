@@ -1,0 +1,114 @@
+Markdown
+# Git Stash Recovery & Repository Sync — Stratos DC (`ecommerce`)
+
+## Task Overview
+A developer on the Nautilus application development team stashed work-in-progress changes in the `/usr/src/kodekloudrepos/ecommerce` repository on the Storage Server (`ststor01`) in Stratos DC. The objective was to inspect the stash stack, restore the specific stash entry identified as `stash@{1}`, commit the recovered file (`welcome.txt`), and push the updated `master` branch to `origin` (`/opt/ecommerce.git`).
+
+---
+
+## Environment Details
+| Parameter | Value |
+| :--- | :--- |
+| **Target Server** | Storage Server (`ststor01`) |
+| **User** | `natasha` |
+| **Repository Path** | `/usr/src/kodekloudrepos/ecommerce` |
+| **Remote Origin** | `/opt/ecommerce.git` |
+| **Target Branch** | `master` |
+| **Target Stash ID** | `stash@{1}` (`501d3a7`) |
+
+---
+
+## Execution Steps & Terminal Previews
+
+### 1. SSH into the Storage Server
+Connect from `jumphost` to `ststor01` using the `natasha` user account:
+
+```bash
+ssh natasha@ststor01
+2. Inspect Repository State & Stash Stack
+Navigate to the repository directory and check the working tree and available stash entries:
+
+Bash
+cd /usr/src/kodekloudrepos/ecommerce
+sudo git status
+sudo git stash list
+Terminal Preview:
+
+Plaintext
+[natasha@ststor01 ~]$ cd /usr/src/kodekloudrepos/ecommerce
+[natasha@ststor01 ecommerce]$ sudo git status
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
+
+[natasha@ststor01 ecommerce]$ sudo git stash list
+stash@{0}: WIP on master: ffacee7 initial commit
+stash@{1}: WIP on master: ffacee7 initial commit
+3. Restore stash@{1}, Commit & Push to Origin
+Pop stash@{1} to restore welcome.txt and drop the applied stash from the stack, then stage, commit, and push to origin/master:
+
+Bash
+sudo git stash pop stash@{1}
+sudo git add .
+sudo git commit -m "Restore stashed changes from stash@{1}"
+sudo git push origin $(sudo git branch --show-current)
+Terminal Preview:
+
+Plaintext
+[natasha@ststor01 ecommerce]$ sudo git stash pop stash@{1}
+On branch master
+Your branch is up to date with 'origin/master'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        new file:   welcome.txt
+
+Dropped stash@{1} (501d3a758974e9d32347056aa94b19ca3665054c)
+
+[natasha@ststor01 ecommerce]$ sudo git add .
+[natasha@ststor01 ecommerce]$ sudo git commit -m "Restore stashed changes from stash@{1}"
+[master 0d69aef] Restore stashed changes from stash@{1}
+ 1 file changed, 1 insertion(+)
+ create mode 100644 welcome.txt
+
+[natasha@ststor01 ecommerce]$ sudo git push origin $(sudo git branch --show-current)
+Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 321 bytes | 321.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/ecommerce.git
+   ffacee7..0d69aef  master -> master
+Final Verification
+Verify that the working tree is clean and the latest commit is synced with origin/master:
+
+Bash
+sudo git status
+sudo git log -n 2
+Terminal Preview:
+
+Plaintext
+[natasha@ststor01 ecommerce]$ sudo git status
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
+
+[natasha@ststor01 ecommerce]$ sudo git log -n 2
+commit 0d69aefe0ae2b46158af217cfac4eeb96b03e082 (HEAD -> master, origin/master)
+Author: Admin <admin@kodekloud.com>
+Date:   Mon Dec 7 05:49:14 2026 +0000
+
+    Restore stashed changes from stash@{1}
+
+commit ffacee78d05ebd7ce4101757fbfb5ee428ec5d4c
+Author: Admin <admin@kodekloud.com>
+Date:   Mon Dec 7 05:46:42 2026 +0000
+
+    initial commit
+Key Takeaways
+git stash pop stash@{n} restores a specific stash entry by index and removes it from the stash stack while leaving other stash entries (stash@{0}) intact.
+
+Always verify remote synchronization with git status and git log after pushing to bare repositories (/opt/ecommerce.git).
