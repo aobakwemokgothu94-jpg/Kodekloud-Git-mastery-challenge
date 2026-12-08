@@ -1,0 +1,199 @@
+# Git Merge Conflict Resolution & Gitea Push Fix (`story-blog`)
+
+## Overview
+Full record of resolving Git push failures, a merge conflict in `story-index.txt`, a spelling typo, and Gitea UI verification for the `story-blog` repository (`http://gitea:3000/sarah/story-blog.git`) from `thor@jumphost` via storage server `ststor01` (`/home/max/story-blog`).
+
+## Session Flow & Previews
+```text
+[thor@jumphost]
+      |
+      |  ssh max@ststor01 (password: Max_pass123)
+      |  First-time host key prompt: accepted "yes" (ED25519 SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg)
+      v
+[max@ststor01:/home/max/story-blog]
+      |
+      +-- 1. Initial check & push attempt
+      |      git status / git branch -a / git push
+      |      - Auth mix-up #1: entered "Max_pass123" as Username -> Failed to authenticate user
+      |      - Auth mix-up #2: entered "max" as Username and "max" as Password -> rejected (fetch first)
+      |
+      +-- 2. Pull remote changes from origin/master
+      |      git pull origin master (85d2a8b..12ce3c6)
+      |      - Result: CONFLICT (add/add): Merge conflict in story-index.txt
+      |
+      +-- 3. Inspect conflict markers in story-index.txt
+      |      HEAD had 4 lines with typo "The Lion and the Mooose"
+      |      12ce3c6284da92dd643b0feeb99e16621ade5596 had 3 lines with "The Lion and the Mouse"
+      |
+      +-- 4. Fix typo & preserve all 4 titles
+      |      Wrote clean 4-line story-index.txt with "1. The Lion and the Mouse"
+      |
+      +-- 5. Stage, commit & push
+      |      git add story-index.txt
+      |      git commit -m "Resolve merge conflict and fix Mouse typo in story-index.txt" -> [master bc0fce0]
+      |      git push origin master (Username: max, Password: Max_pass123) -> 12ce3c6..bc0fce0 master -> master
+      |
+      +-- 6. Repeat push & status checks
+      |      git add / git commit -> nothing to commit, working tree clean (up to date with 'origin/master')
+      |      git push origin master -> Everything up-to-date
+      |
+      +-- 7. Final log check & Gitea UI verification
+             git log -n 2 --stat && story-index.txt check
+             Gitea UI (sarah/story-blog) -> 8 Commits, 1 Branch, 0 Tags, commit bc0fce065c live
+Full Command & Terminal Log
+1. SSH from Jump Host to Storage Server (ststor01)
+Plaintext
+thor@jumphost ~$ ssh max@ststor01
+The authenticity of host 'ststor01 (10.244.221.22)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+max@ststor01's password:
+2. First Push Attempt (Password Entered into Username Prompt)
+Plaintext
+[max@ststor01 ~]$ cd /home/max/story-blog
+git status
+git branch -a
+git push
+On branch master
+Your branch is ahead of 'origin/master' by 1 commit.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+* master
+  remotes/origin/HEAD -> origin/master
+  remotes/origin/master
+Username for 'http://gitea:3000': Max_pass123
+Password for 'http://Max_pass123@gitea:3000':
+remote: Failed to authenticate user
+fatal: Authentication failed for 'http://gitea:3000/sarah/story-blog.git/'
+3. Second Push Attempt (Username Entered into Password Prompt -> Rejected fetch first)
+Plaintext
+[max@ststor01 story-blog]$ cd /home/max/story-blog
+git status
+git branch -a
+git push
+On branch master
+Your branch is ahead of 'origin/master' by 1 commit.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+* master
+  remotes/origin/HEAD -> origin/master
+  remotes/origin/master
+Username for 'http://gitea:3000': max
+Password for 'http://max@gitea:3000':
+To http://gitea:3000/sarah/story-blog.git
+ ! [rejected]        master -> master (fetch first)
+error: failed to push some refs to 'http://gitea:3000/sarah/story-blog.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+4. Pull Remote Changes & Hit CONFLICT (add/add)
+Plaintext
+[max@ststor01 story-blog]$ git pull origin master
+remote: Enumerating objects: 4, done.
+remote: Counting objects: 100% (4/4), done.
+remote: Compressing objects: 100% (3/3), done.
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+Unpacking objects: 100% (3/3), 356 bytes | 356.00 KiB/s, done.
+From http://gitea:3000/sarah/story-blog
+ * branch            master     -> FETCH_HEAD
+   85d2a8b..12ce3c6  master     -> origin/master
+Auto-merging story-index.txt
+CONFLICT (add/add): Merge conflict in story-index.txt
+Automatic merge failed; fix conflicts and then commit the result.
+5. Conflicting story-index.txt Before Fix
+Plaintext
+[max@ststor01 story-blog]$ story-index.txt
+<<<<<<< HEAD
+1. The Lion and the Mooose
+2. The Frogs and the Ox
+3. The Fox and the Grapes
+4. The Donkey and the Dog
+=======
+1. The Lion and the Mouse
+2. The Frogs and the Ox
+3. The Fox and the Grapes
+>>>>>>> 12ce3c6284da92dd643b0feeb99e16621ade5596
+6. Update story-index.txt, Commit Merge, and Push to origin master
+Plaintext
+[max@ststor01 story-blog]$ story-index.txt
+1. The Lion and the Mouse
+2. The Frogs and the Ox
+3. The Fox and the Grapes
+4. The Donkey and the Dog
+[max@ststor01 story-blog]$ git add story-index.txt
+git commit -m "Resolve merge conflict and fix Mouse typo in story-index.txt"
+[master bc0fce0] Resolve merge conflict and fix Mouse typo in story-index.txt
+[max@ststor01 story-blog]$ git push origin master
+Username for 'http://gitea:3000': max
+Password for 'http://max@gitea:3000':
+Enumerating objects: 10, done.
+Counting objects: 100% (10/10), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (7/7), done.
+Writing objects: 100% (7/7), 1.17 KiB | 1.17 MiB/s, done.
+Total 7 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: . Processing 1 references
+remote: Processed 1 references in total
+To http://gitea:3000/sarah/story-blog.git
+   12ce3c6..bc0fce0  master -> master
+7. Re-run Commit & Push Checks
+Plaintext
+[max@ststor01 story-blog]$ git add story-index.txt
+git commit -m "Resolve merge conflict and fix Mouse typo in story-index.txt"
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
+[max@ststor01 story-blog]$ git push origin master
+Username for 'http://gitea:3000': max
+Password for 'http://max@gitea:3000':
+Everything up-to-date
+[max@ststor01 story-blog]$ git push origin master
+Username for 'http://gitea:3000': max
+Password for 'http://max@gitea:3000':
+Everything up-to-date
+8. Final Log & File Verification on ststor01
+Plaintext
+[max@ststor01 story-blog]$ git log -n 2 --stat && story-index.txt
+commit bc0fce065cea92c187c6e1bb8ad7b19d519a370b (HEAD -> master, origin/master, origin/HEAD)
+Merge: 709648c 12ce3c6
+Author: Max <max@stratos.xfusioncorp.com>
+Date:   Tue Dec 8 19:41:24 2026 +0000
+
+    Resolve merge conflict and fix Mouse typo in story-index.txt
+
+commit 709648cc331deaf2ca7523954908f2aff5e87bfd
+Author: Max <max@stratos.xfusioncorp.com>
+Date:   Tue Dec 8 19:33:04 2026 +0000
+
+    Added the fox and grapes story
+
+ fox-and-grapes.txt | 21 +++++++++++++++++++++
+ story-index.txt    |  4 ++++
+ 2 files changed, 25 insertions(+)
+1. The Lion and the Mouse
+2. The Frogs and the Ox
+3. The Fox and the Grapes
+4. The Donkey and the Dog
+Final story-index.txt Content Preview
+Plaintext
+1. The Lion and the Mouse
+2. The Frogs and the Ox
+3. The Fox and the Grapes
+4. The Donkey and the Dog
+Gitea UI Preview & Verification Details
+Repository: sarah / story-blog (8 Commits, 1 Branch, 0 Tags)
+
+Files visible in repository: fox-and-grapes.txt, frogs-and-ox.txt, lion-and-mouse.txt, story-index.txt
+
+Latest commit shown in Gitea UI: Max — bc0fce065c (Resolve merge conflict and fix Mouse typo in story-index.txt)
+
+File metadata on story-index.txt: 5 lines, 102 B, Plaintext
+
+Review evidence note: Screenshot or screen recording (e.g., Loom) captured for Gitea UI review if needed.
