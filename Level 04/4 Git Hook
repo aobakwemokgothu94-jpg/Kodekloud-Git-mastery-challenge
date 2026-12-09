@@ -1,0 +1,110 @@
+# Automated Git Release Tagging with Server-Side `post-update` Hooks
+
+DevOps workflow automation task for the **Nautilus** application development team on Storage Server (`ststor01` in Stratos DC): merging the `feature` branch into `master` and configuring an automated server-side Git `post-update` hook in `/opt/apps.git` to generate dated release tags (`release-YYYY-MM-DD`) upon every push to `master`.
+
+---
+
+## Architecture & Hook Flow Preview
+
+```mermaid
+flowchart LR
+    DEV["Working Clone<br/>/usr/src/kodekloudrepos/apps<br/>(User: natasha)"] -->|1. git merge feature| M["Local Branch: master<br/>(6e48675..d523850)"]
+    M -->|2. git push origin master| BARE["Bare Origin Repository<br/>/opt/apps.git"]
+    BARE -->|3. Triggers on refs/heads/master| HOOK["Server-Side Hook<br/>/opt/apps.git/hooks/post-update<br/>(-rwxr-xr-x natasha:natasha)"]
+    HOOK -->|4. git tag -f release-$(date +%Y-%m-%d)| TAG["Annotated/Lightweight Tag<br/>release-2026-12-09"]
+Task & Environment Specifications
+Parameter	Requirement	Implemented Configuration
+Target Server	Storage Server (ststor01)	natasha@ststor01 (10.244.13.46)
+Bare Repository	/opt/apps.git	/opt/apps.git (permissions preserved)
+Working Clone	/usr/src/kodekloudrepos/apps	/usr/src/kodekloudrepos/apps
+Branch Merge	Merge feature -> master before pushing	Fast-forward merge (6e48675..d523850, adding feature.txt)
+Git Hook Type	post-update	/opt/apps.git/hooks/post-update (0755, owned by natasha)
+Tag Format	release-YYYY-MM-DD (current date on push to master)	release-2026-12-09
+Server-Side Hook Implementation (/opt/apps.git/hooks/post-update)
+Bash
+#!/bin/bash
+for ref in "$@"; do
+  if [ "$ref" = "refs/heads/master" ]; then
+    TAG_NAME="release-$(date +%Y-%m-%d)"
+    git tag -f "$TAG_NAME" refs/heads/master
+  fi
+done
+How It Works
+Ref Inspection (for ref in "$@"): Git passes all updated reference names as positional arguments to post-update after refs are updated in the bare repository.
+
+Branch Filtering (refs/heads/master): Ensures release tags are created only when changes are pushed to master, ignoring pushes to feature or other branches.
+
+Dynamic Date Tagging (release-$(date +%Y-%m-%d)): Evaluates the system date at push time and creates/updates the tag pointing to refs/heads/master.
+
+Execution & Verification Commands
+1. Connect to Storage Server (ststor01) as natasha
+Bash
+ssh natasha@ststor01
+2. Merge feature into master Locally
+Bash
+cd /usr/src/kodekloudrepos/apps && \
+git checkout master && \
+git merge feature
+Terminal Output Preview:
+
+Plaintext
+Switched to branch 'master'
+Your branch is up to date with 'origin/master'.
+Updating 6e48675..d523850
+Fast-forward
+ feature.txt | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 feature.txt
+3. Install & Enable the post-update Hook
+Bash
+cat << 'EOF' > /opt/apps.git/hooks/post-update
+#!/bin/bash
+for ref in "$@"; do
+  if [ "$ref" = "refs/heads/master" ]; then
+    TAG_NAME="release-$(date +%Y-%m-%d)"
+    git tag -f "$TAG_NAME" refs/heads/master
+  fi
+done
+EOF
+chmod +x /opt/apps.git/hooks/post-update
+ls -la /opt/apps.git/hooks/post-update
+Permissions Verification Preview:
+
+Plaintext
+-rwxr-xr-x 1 natasha natasha 172 Dec  9 07:05 /opt/apps.git/hooks/post-update
+4. Push master & Verify Today's Release Tag
+Bash
+cd /usr/src/kodekloudrepos/apps && \
+git push origin master && \
+git --git-dir=/opt/apps.git tag -l
+Terminal Output Preview:
+
+Plaintext
+Total 0 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/apps.git
+   6e48675..d523850  master -> master
+release-2026-12-09
+Repository Structure Preview
+Plaintext
+/opt/apps.git/
+├── HEAD
+├── config
+├── description
+├── hooks/
+│   └── post-update        # Executable hook (-rwxr-xr-x natasha:natasha)
+├── info/
+├── objects/
+└── refs/
+    ├── heads/
+    │   ├── feature
+    │   └── master         # Commit d523850
+    └── tags/
+        └── release-2026-12-09
+End-State Checklist
+[x] Executed all actions as natasha on ststor01 without modifying existing repository or directory permissions.
+
+[x] Merged feature into master (6e48675..d523850) prior to pushing.
+
+[x] Created executable /opt/apps.git/hooks/post-update hook triggered exclusively on pushes to refs/heads/master.
+
+[x] Tested the hook via git push origin master and verified tag release-2026-12-09 in /opt/apps.git.
