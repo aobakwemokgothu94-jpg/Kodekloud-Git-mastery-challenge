@@ -1,0 +1,159 @@
+# Git Bare Repository Setup & Server-Side `update` Hook Branch Protection
+
+## Architecture & Workflow Preview
+
+```text
++-----------------------------------------------------------------------+
+|                     Stratos DC - Storage Server (ststor01)            |
+|                                                                       |
+|  +----------------------------------+                                 |
+|  | Local Working Repository         |                                 |
+|  | /usr/src/kodekloudrepos/games    |                                 |
+|  |                                  |                                 |
+|  |  ├── Branch: xfusioncorp_games   | ──(git push origin)──┐          |
+|  |  │   └── readme.md (8dbd2d8)     |                      |          |
+|  |  └── Branch: master              | ──(git push origin)──┼──┐       |
+|  +----------------------------------+                      |  |       |
+|                                                            v  v       |
+|  +-----------------------------------------------------------------+  |
+|  | Bare Remote Repository: /opt/games.git                          |  |
+|  |                                                                 |  |
+|  |  [ Server-Side Hook: /opt/games.git/hooks/update ]              |  |
+|  |    ├── Target: refs/heads/xfusioncorp_games  ---> [ ACCEPTED ]  |  |
+|  |    └── Target: refs/heads/master             ---> [ REJECTED ]  |  |
+|  +-----------------------------------------------------------------+  |
++-----------------------------------------------------------------------+
+Environment Specifications
+Parameter	Value
+Jump Host	jump-host (thor)
+Target Host	ststor01 (10.244.73.134, user: natasha)
+Git Version	2.52.0-1.el9
+Bare Repository	/opt/games.git
+Working Clone	/usr/src/kodekloudrepos/games
+Hook Path	/opt/games.git/hooks/update (-rwxr-xr-x)
+Allowed Branch	xfusioncorp_games (8dbd2d85452806603c14bad3caaec939cde90a9c)
+Protected Branch	master (Direct pushes blocked by hook)
+Implementation Steps & Commands
+1. Connect to Storage Server (ststor01) & Escalate Privileges
+Bash
+ssh natasha@ststor01
+sudo su -
+2. Install Git, Configure Global User & Create Bare Repository
+Bash
+yum install -y git && \
+git config --global user.name "Aobakwe" && \
+git config --global user.email "aobakwe@xfusioncorp.com" && \
+mkdir -p /opt/games.git && \
+git init --bare /opt/games.git
+3. Deploy & Enable Server-Side update Hook
+Bash
+cp /tmp/update /opt/games.git/hooks/update && \
+chmod +x /opt/games.git/hooks/update && \
+ls -la /opt/games.git/hooks/update
+4. Clone Repository, Create xfusioncorp_games Branch & Push readme.md
+Bash
+mkdir -p /usr/src/kodekloudrepos && \
+cd /usr/src/kodekloudrepos && \
+git clone /opt/games.git && \
+cd /usr/src/kodekloudrepos/games && \
+git checkout -b xfusioncorp_games && \
+cp /tmp/readme.md . && \
+git add readme.md && \
+git commit -m "Add readme.md to xfusioncorp_games" && \
+git push -u origin xfusioncorp_games
+5. Create master Branch & Test Hook Enforcement
+Bash
+git checkout -b master && \
+git push -u origin master
+6. Inspect Local & Remote References
+Bash
+git branch -a && git ls-remote origin
+Complete Terminal Execution & Verification Output
+Plaintext
+thor@jumphost ~$ ssh natasha@ststor01
+The authenticity of host 'ststor01 (10.244.73.134)' can't be established.
+ED25519 key fingerprint is SHA256:yEyN8qvzhNxfcKVE+H05zwQPmQMKCXj4JyGWuOP1HIg.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? YES
+Warning: Permanently added 'ststor01' (ED25519) to the list of known hosts.
+natasha@ststor01's password: 
+[natasha@ststor01 ~]$ sudo su -
+[root@ststor01 ~]# yum install -y git && \
+git config --global user.name "Aobakwe" && \
+git config --global user.email "aobakwe@xfusioncorp.com" && \
+mkdir -p /opt/games.git && \
+git init --bare /opt/games.git
+Last metadata expiration check: 0:04:40 ago on Wed Dec  9 07:08:25 2026.
+Dependencies resolved.
+====================================================================================
+ Package                Architecture Version                  Repository       Size
+====================================================================================
+Installing:
+ git                    x86_64       2.52.0-1.el9             appstream        39 k
+Installing dependencies:
+ git-core               x86_64       2.52.0-1.el9             appstream       5.0 M
+ git-core-doc           noarch       2.52.0-1.el9             appstream       3.1 M
+ less                   x86_64       590-6.el9                baseos          162 k
+ perl-Error             noarch       1:0.17029-7.el9          appstream        42 k
+ perl-Git               noarch       2.52.0-1.el9             appstream        37 k
+ perl-TermReadKey       x86_64       2.38-11.el9              appstream        37 k
+ perl-lib               x86_64       0.65-484.el9             appstream        13 k
+
+Transaction Summary
+====================================================================================
+Install  8 Packages
+
+Total download size: 8.5 M
+Installed size: 43 M
+...
+Installed:
+  git-2.52.0-1.el9.x86_64                      git-core-2.52.0-1.el9.x86_64         
+  git-core-doc-2.52.0-1.el9.noarch             less-590-6.el9.x86_64                
+  perl-Error-1:0.17029-7.el9.noarch            perl-Git-2.52.0-1.el9.noarch         
+  perl-TermReadKey-2.38-11.el9.x86_64          perl-lib-0.65-484.el9.x86_64         
+
+Complete!
+Initialized empty Git repository in /opt/games.git/
+[root@ststor01 ~]# cp /tmp/update /opt/games.git/hooks/update && \
+chmod +x /opt/games.git/hooks/update && \
+ls -la /opt/games.git/hooks/update
+-rwxr-xr-x 1 root root 120 Dec  9 07:13 /opt/games.git/hooks/update
+[root@ststor01 ~]# mkdir -p /usr/src/kodekloudrepos && \
+cd /usr/src/kodekloudrepos && \
+git clone /opt/games.git && \
+cd /usr/src/kodekloudrepos/games && \
+git checkout -b xfusioncorp_games && \
+cp /tmp/readme.md . && \
+git add readme.md && \
+git commit -m "Add readme.md to xfusioncorp_games" && \
+git push -u origin xfusioncorp_games
+Cloning into 'games'...
+warning: You appear to have cloned an empty repository.
+done.
+Switched to a new branch 'xfusioncorp_games'
+[xfusioncorp_games (root-commit) 8dbd2d8] Add readme.md to xfusioncorp_games
+ 1 file changed, 1 insertion(+)
+ create mode 100644 readme.md
+Enumerating objects: 3, done.
+Counting objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 255 bytes | 255.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To /opt/games.git
+ * [new branch]      xfusioncorp_games -> xfusioncorp_games
+branch 'xfusioncorp_games' set up to track 'origin/xfusioncorp_games'.
+[root@ststor01 games]# git checkout -b master && \
+git push -u origin master
+Switched to a new branch 'master'
+Your branch is based on 'origin/master', but the upstream is gone.
+  (use "git branch --unset-upstream" to fixup)
+Total 0 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Manual pushes to the master branch is restricted!!
+remote: error: hook declined to update refs/heads/master
+To /opt/games.git
+ ! [remote rejected] master -> master (hook declined)
+error: failed to push some refs to '/opt/games.git'
+[root@ststor01 games]# git branch -a && git ls-remote origin
+* master
+  xfusioncorp_games
+  remotes/origin/xfusioncorp_games
+8dbd2d85452806603c14bad3caaec939cde90a9c        refs/heads/xfusioncorp_games
